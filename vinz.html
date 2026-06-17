@@ -1,0 +1,683 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>JBRAVINSTORE - Toko Akun Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .app {
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Halaman */
+        .page {
+            width: 100vw;
+            min-height: 100vh;
+            padding-bottom: 30px;
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0066ff, #2563eb);
+            color: white;
+            padding: 24px 20px;
+            border-bottom-left-radius: 28px;
+            border-bottom-right-radius: 28px;
+            box-shadow: 0 4px 12px rgba(0, 102, 255, 0.2);
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 15px;
+            margin-top: 8px;
+            opacity: 0.92;
+        }
+
+        .header input {
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            outline: none;
+            font-size: 14px;
+            background: #fff;
+            color: #1e293b;
+        }
+
+        /* Banner */
+        .banner {
+            margin: 20px;
+            background: linear-gradient(135deg, #1d4ed8, #475569);
+            color: white;
+            padding: 28px 20px;
+            text-align: center;
+            border-radius: 20px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .banner h2 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        /* Menu */
+        .menu {
+            margin: 20px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .menu a {
+            text-decoration: none;
+            color: #1e293b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 30px;
+            padding: 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+        .menu a:active {
+            background: #f1f5f9;
+        }
+        .menu span {
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* Area Admin */
+        .admin-box {
+            margin: 15px 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .admin-box button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #0066ff;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .admin-box button:active {
+            background: #0052cc;
+        }
+
+        /* Daftar Produk */
+        .produk-grid {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+            touch-action: pan-y;
+        }
+
+        /* Slider Foto */
+        .slider {
+            width: 100%;
+            height: 140px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        .slider img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            flex: 0 0 100%;
+            scroll-snap-align: start;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* Status Laku */
+        .card.laku .slider img {
+            filter: grayscale(100%) brightness(0.7);
+        }
+        .label-laku {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ef4444;
+            color: white;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 8px;
+            z-index: 10;
+            display: none;
+        }
+        .card.laku .label-laku {
+            display: block;
+        }
+
+        .card-body {
+            padding: 14px;
+        }
+        .card-body h3 {
+            font-size: 15px;
+            color: #1e293b;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+        .harga {
+            color: #0066ff;
+            font-weight: bold;
+            margin: 8px 0;
+            font-size: 16px;
+        }
+        .deskripsi {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.4;
+        }
+
+        /* Tombol Aksi */
+        .aksi-produk {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .beli, .btn-detail {
+            padding: 9px 6px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+            min-height: 36px;
+            width: 100%;
+            position: relative;
+            z-index: 5;
+        }
+        .beli {
+            background: #0066ff;
+            color: white;
+        }
+        .beli:active {
+            background: #0052cc;
+        }
+        .btn-detail {
+            background: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+        .btn-detail:active {
+            background: #e2e8f0;
+        }
+        .beli:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* Tombol Status Admin */
+        .btn-status {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 6px;
+            position: relative;
+            z-index: 5;
+        }
+        .btn-status.laku {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-status.tersedia {
+            background: #10b981;
+            color: white;
+        }
+        .btn-status:active {
+            opacity: 0.9;
+        }
+
+        /* Halaman Detail */
+        .top {
+            background: linear-gradient(135deg, #0066ff, #3b82f6);
+            color: white;
+            text-align: center;
+            padding: 22px;
+            border-bottom-left-radius: 24px;
+            border-bottom-right-radius: 24px;
+            box-shadow: 0 4px 12px rgba(0,102,255,0.18);
+        }
+        .detail-wrapper {
+            padding: 20px;
+        }
+        .detail-gambar {
+            width: 100%;
+            height: 260px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #1e1e1e;
+            position: relative;
+        }
+        .slider-detail {
+            width: 100%;
+            height: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            display: flex;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scroll-behavior: smooth;
+        }
+        .slider-detail img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            flex: 0 0 100%;
+            scroll-snap-align: start;
+            background: #000;
+        }
+        .indikator-foto {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 5;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            transition: all 0.2s;
+        }
+        .dot.aktif {
+            background: white;
+            width: 16px;
+            border-radius: 4px;
+        }
+        .status-terjual {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .detail-info h2 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+        .detail-harga {
+            font-size: 26px;
+            font-weight: bold;
+            color: #0066ff;
+            margin-bottom: 20px;
+        }
+        .detail-deskripsi {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #334155;
+            margin-bottom: 28px;
+            white-space: pre-line;
+        }
+        .detail-aksi {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .btn-beli, .btn-bagikan, .btn-kembali {
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            width: 100%;
+        }
+        .btn-beli:active, .btn-bagikan:active, .btn-kembali:active {
+            transform: scale(0.98);
+        }
+        .btn-beli {
+            background: #0066ff;
+            color: white;
+        }
+        .btn-beli:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+        .btn-bagikan {
+            background: #10b981;
+            color: white;
+        }
+        .btn-kembali {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        /* Popup Form */
+        .popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .form {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .form h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1e293b;
+        }
+        .form input, .form textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .form textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .form button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 12px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #simpanBtn {
+            background: #0066ff;
+            color: white;
+        }
+        #tutupBtn {
+            background: #ef4444;
+            color: white;
+        }
+
+        /* Responsif */
+        @media (max-width: 380px) {
+            .produk-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <!-- Halaman Utama -->
+    <section class="page active" id="halamanUtama">
+        <div class="header">
+            <h1>JBRAVINSTORE</h1>
+            <p>Toko Akun Game Aman & Bergaransi</p>
+            <input type="text" id="cari" placeholder="Cari nama akun...">
+        </div>
+
+        <div class="banner">
+            <h2>🔥 SELAMAT DATANG 🔥</h2>
+            <p>Jual Beli Akun Game Premium Terpercaya</p>
+        </div>
+
+        <div class="menu">
+            <a href="https://wa.me/6285894266605" target="_blank" rel="noopener noreferrer">
+                📞
+                <span>Hubungi Admin</span>
+            </a>
+            <a href="https://wa.me/6285894266605" target="_blank" rel="noopener noreferrer">
+                💰
+                <span>Jual Akun</span>
+            </a>
+        </div>
+
+        <div class="admin-box">
+            <button id="loginBtn">🔒 Login Admin</button>
+            <button id="tambahStokBtn" style="display:none;">➕ Tambah Produk</button>
+        </div>
+
+        <div class="produk-grid" id="daftarProduk">
+            <p style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: #64748b;">Belum ada stok akun. Silakan login admin dan tambah terlebih dahulu.</p>
+        </div>
+    </section>
+
+    <!-- Halaman Detail Produk -->
+    <section class="page" id="halamanDetail">
+        <div class="top">
+            <h2>📄 DETAIL PRODUK</h2>
+        </div>
+        <div class="detail-wrapper" id="kontenDetail"></div>
+    </section>
+
+    <!-- Popup Form Tambah/Edit -->
+    <div id="popupForm" class="popup">
+        <div class="form">
+            <h2 id="judulForm">Tambah Produk Baru</h2>
+            <input type="hidden" id="idEdit">
+            <input type="text" id="namaAkun" placeholder="Nama / Jenis Akun" required>
+            <input type="number" id="hargaAkun" placeholder="Harga (Rp)" min="1" required>
+            <textarea id="deskripsiAkun" placeholder="Detail lengkap akun..."></textarea>
+            <label style="font-size:13px; color:#666; display:block; margin:12px 0 4px;">Pilih Foto (Maks 15)</label>
+            <input type="file" id="fotoAkun" accept="image/*" multiple>
+            <button id="simpanBtn">💾 Simpan Produk</button>
+            <button id="tutupBtn">❌ Batal</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ⚙️ PENGATURAN ADMIN
+    const PASSWORD_ADMIN = "JBRAVIN123"; // Kata sandi tetap
+    const BASE_URL = window.location.origin + window.location.pathname;
+    let isAdmin = false;
+    let semuaProduk = JSON.parse(localStorage.getItem("dataProduk")) || [];
+
+    // Ambil elemen
+    const loginBtn = document.getElementById("loginBtn");
+    const tambahStokBtn = document.getElementById("tambahStokBtn");
+    const popupForm = document.getElementById("popupForm");
+    const tutupBtn = document.getElementById("tutupBtn");
+    const simpanBtn = document.getElementById("simpanBtn");
+    const daftarProduk = document.getElementById("daftarProduk");
+    const cariInput = document.getElementById("cari");
+    const kontenDetail = document.getElementById("kontenDetail");
+
+    // Fungsi buka halaman
+    function bukaHalaman(nama) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById("halaman" + nama).classList.add('active');
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    // ✅ LOGIN ADMIN DIPERBAIKI TOTAL
+    loginBtn.addEventListener("click", function() {
+        const sandiMasuk = prompt("Masukkan kata sandi admin:");
+        if (sandiMasuk === null) return; // Jika klik batal
+
+        if (sandiMasuk.trim() === PASSWORD_ADMIN) {
+            isAdmin = true;
+            alert("✅ Login berhasil!");
+            loginBtn.style.display = "none";
+            tambahStokBtn.style.display = "block";
+            tampilkanProduk();
+        } else {
+            alert("❌ Kata sandi salah! Coba lagi.");
+        }
+    });
+
+    // Tombol tambah stok
+    tambahStokBtn.addEventListener("click", function() {
+        if (!isAdmin) {
+            alert("❌ Hanya admin yang bisa mengakses!");
+            return;
+        }
+        bukaFormTambah();
+    });
+
+    function bukaFormTambah() {
+        document.getElementById("judulForm").textContent = "Tambah Produk Baru";
+        document.getElementById("idEdit").value = "";
+        resetForm();
+        popupForm.style.display = "flex";
+        document.body.style.overflow = "hidden";
+    }
+
+    function bukaEdit(idProduk) {
+        const produk = semuaProduk.find(p => p.id === idProduk);
+        if (!produk) return;
+        document.getElementById("judulForm").textContent = "Edit Produk";
+        document.getElementById("idEdit").value = produk.id;
+        document.getElementById("namaAkun").value = produk.nama;
+        document.getElementById("hargaAkun").value = produk.harga;
+        document.getElementById("deskripsiAkun").value = produk.deskripsi || "";
+        document.getElementById("fotoAkun").value = "";
+        popupForm.style.display = "flex";
+        document.body.style.overflow = "hidden";
+    }
+
+    tutupBtn.addEventListener("click", function() {
+        popupForm.style.display = "none";
+        document.body.style.overflow = "auto";
+        resetForm();
+    });
+
+    function simpanKeLocalStorage() {
+        localStorage.setItem("dataProduk", JSON.stringify(semuaProduk));
+    }
+
+    simpanBtn.addEventListener("click", function() {
+        const idEdit = document.getElementById("idEdit").value;
+        const nama = document.getElementById("namaAkun").value.trim();
+        const harga = document.getElementById("hargaAkun").value.trim();
+        const deskripsi = document.getElementById("deskripsiAkun").value.trim();
+        const foto = document.getElementById("fotoAkun").files;
+
+        if (!nama || !harga) {
+            alert("⚠️ Nama dan harga wajib diisi!");
+            return;
+        }
+        if (parseInt(harga) < 1) {
+            alert("⚠️ Harga tidak boleh kurang dari 1!");
+            return;
+        }
+        if (foto.length > 15) {
+            alert("⚠️ Maksimal 15 foto saja!");
+            return;
+        }
+
+        if (foto.length > 0) {
+            let gambarList = [];
+            let selesai = 0;
+            for (let i = 0; i < foto.length; i++) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    gambarList.push(e.target.result);
+                    selesai++;
+                    if (selesai === foto.length) {
+                        prosesSimpan(idEdit, nama, harga, deskripsi, gambarList);
+                    }
+                };
+                reader.readAsDataURL(foto[i]);
+            }
+            return;
+        }
+
+        const dataLama = idEdit ? semuaProduk.find(p => p.id == idEdit) : null;
+        prosesSimpan(idEdit, nama, harga, deskripsi, dataLama ? dataLama.foto : []);
+    });
+
+    function prosesSimpan(idEdit, nama, harga, deskripsi, gambar) {
+        if (idEdit) {
+            semuaProduk = semuaProduk.map(p => p.id == idEdit ? {
+                ...p, nama, harga: parseInt(harga), deskripsi, foto: gambar.length ? gambar : p.foto
+            } : p);
+        } else {
+            semuaProduk.push({
+                id: Date.now(),
+                nama: nama,
+                harga: parseInt(harga),
+                deskripsi: deskripsi,
+                status: "tersedia",
+  
